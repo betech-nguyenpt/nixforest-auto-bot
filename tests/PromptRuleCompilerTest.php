@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace Nixforest\AutoBot\Tests;
 
 use Generator;
-use GuzzleHttp\Client;
-use GuzzleHttp\Promise\Create;
-use GuzzleHttp\Promise\PromiseInterface;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Chat\Messages\Message;
+use NeuronAI\Chat\Messages\SystemMessage;
 use NeuronAI\Chat\Messages\Usage;
+use NeuronAI\HttpClient\HttpClientInterface;
 use NeuronAI\Providers\AIProviderInterface;
-use NeuronAI\Providers\MessageMapperInterface;
-use NeuronAI\Providers\ToolPayloadMapperInterface;
+use NeuronAI\Providers\ProviderResponse;
 use Nixforest\AutoBot\Config\SourceConfig;
 use Nixforest\AutoBot\Config\TriggerConfig;
 use Nixforest\AutoBot\Contracts\LlmProviderInterface;
@@ -34,9 +32,14 @@ final class PromptRuleCompilerTest extends TestCase
             /** @var Message[] */
             public array $capturedMessages = [];
 
-            public function systemPrompt(?string $prompt): AIProviderInterface
+            public function getModel(): string
             {
-                $this->capturedSystem = $prompt;
+                return 'gemini-2.0-flash';
+            }
+
+            public function systemPrompt(SystemMessage|string|null $prompt): AIProviderInterface
+            {
+                $this->capturedSystem = $prompt instanceof SystemMessage ? (string) $prompt->getContent() : $prompt;
                 return $this;
             }
 
@@ -45,40 +48,28 @@ final class PromptRuleCompilerTest extends TestCase
                 return $this;
             }
 
-            public function messageMapper(): MessageMapperInterface
-            {
-                throw new \LogicException('Not used in test');
-            }
-
-            public function toolPayloadMapper(): ToolPayloadMapperInterface
-            {
-                throw new \LogicException('Not used in test');
-            }
-
-            public function chat(array $messages): Message
+            public function chat(Message ...$messages): ProviderResponse
             {
                 $this->capturedMessages = $messages;
                 $reply = new AssistantMessage('Xin chào từ Neuron AI');
                 $reply->setUsage(new Usage(12, 8));
-                return $reply;
+                return new ProviderResponse($reply);
             }
 
-            public function chatAsync(array $messages): PromiseInterface
+            public function stream(Message ...$messages): Generator
             {
-                return Create::promiseFor($this->chat($messages));
+                if (false) {
+                    yield;
+                }
+                return $this->chat(...$messages);
             }
 
-            public function stream(array|string $messages, callable $executeToolsCallback): Generator
+            public function structured(array|Message $messages, string $class, array $response_schema): ProviderResponse
             {
-                yield 'Xin chào';
+                return $messages instanceof Message ? $this->chat($messages) : $this->chat(...$messages);
             }
 
-            public function structured(array $messages, string $class, array $response_schema): Message
-            {
-                return $this->chat($messages);
-            }
-
-            public function setClient(Client $client): AIProviderInterface
+            public function setHttpClient(HttpClientInterface $client): AIProviderInterface
             {
                 return $this;
             }

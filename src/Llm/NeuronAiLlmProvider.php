@@ -89,7 +89,7 @@ final readonly class NeuronAiLlmProvider implements LlmProviderInterface
         }
 
         $this->provider->systemPrompt($systemPrompt);
-        $reply = $this->provider->chat([new UserMessage($userPrompt)]);
+        $reply = $this->provider->chat(new UserMessage($userPrompt))->message();
         $usage = $reply->getUsage();
 
         return new LlmResponse(

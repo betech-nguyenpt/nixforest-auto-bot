@@ -24,8 +24,9 @@
     "require": {
         "php": "^8.2",
         "dragonmantank/cron-expression": "^3.3",
+        "guzzlehttp/guzzle": "^7.9",
         "league/html-to-markdown": "^5.1",
-        "neuron-core/neuron-ai": "^2.0",
+        "neuron-core/neuron-ai": "^4.1",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
         "psr/http-message": "^1.0 || ^2.0",
@@ -36,13 +37,6 @@
     },
     "require-dev": {
         "phpunit/phpunit": "^11.0"
-    },
-    "suggest": {
-        "neuron-core/neuron-ai": "Required for PromptRuleCompiler & multi-provider AI generation (Gemini, OpenAI, Claude, Ollama).",
-        "simplepie/simplepie": "Required for RssCrawler (RSS/Atom feed crawling).",
-        "symfony/dom-crawler": "Required for WebArticleCrawler (HTML scraping).",
-        "symfony/css-selector": "Required for CSS selectors in WebArticleCrawler.",
-        "league/html-to-markdown": "Required for converting crawled HTML articles to clean Markdown."
     },
     "autoload": {
         "psr-4": {
